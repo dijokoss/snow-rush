@@ -1,0 +1,9 @@
+{
+  "name": "snow-rush",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A 3D snow sledding game that runs in one HTML file",
+  "scripts": { "build": "node build.mjs" },
+  "devDependencies": { "@fontsource/barlow-condensed": "5.3.1", "esbuild": "0.28.2", "three": "0.188.0" }
+}
