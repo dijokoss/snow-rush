@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { merge, propGeos, makeNoise, clamp, rng } from './world.js';
-import { forest, resort, hut } from './trees.js';
+import { dressMat, forest, resort, hut } from './trees.js';
 import { woodT } from './tex.js';
 const { sin, cos, PI, floor, abs, max, min, hypot } = Math;
 
@@ -77,7 +77,7 @@ export function makeMaterials(renderer) {
     snowDS: patchSnow(std({ color: '#f3f7fc', roughness: .86, side: THREE.DoubleSide })),
     snowRamp: patchSnow(std({ color: '#d3e6fa', roughness: .8, side: THREE.DoubleSide })),
     snowPlain: std({ color: '#eef5fc', roughness: .8 }),
-    tree: FO.near, treeFar: FO.far, cable: std({ color: '#1d2126', roughness: .5 }), hut: hut(), vcol: std({ vertexColors: true, roughness: .75 }),
+    tree: FO.near, dress: dressMat(time), treeFar: FO.far, cable: std({ color: '#1d2126', roughness: .5 }), hut: hut(), vcol: std({ vertexColors: true, roughness: .75 }),
     rock: (() => { const m = std({ vertexColors: true, roughness: .95 }); m.onBeforeCompile = s => { s.uniforms.uTex = { value: tex }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRp; varying vec3 vRn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRp=position; vRn=normal;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRp; varying vec3 vRn; uniform sampler2D uTex;').replace('#include <color_fragment>', '#include <color_fragment>\nvec3 ra=abs(vRn); vec2 rp=ra.x>ra.y&&ra.x>ra.z?vRp.yz:(ra.y>ra.z?vRp.xz:vRp.xy); vec4 r1=texture2D(uTex,rp*.33),r2=texture2D(uTex,rp*1.3); diffuseColor.rgb*=.55+.6*r1.a+.35*(r2.a-.5);').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(normal+vec3((r1.rg-.5)*1.1+(r2.rg-.5)*.8,0.));'); }; m.customProgramCacheKey = () => 'rock'; return m; })(),
     iceBlock: std({ color: '#a9d8ee', roughness: .16, metalness: 0, emissive: '#0d3a55', emissiveIntensity: .5 }),
     serac: std({ vertexColors: true, roughness: .34, emissive: '#0b2f45', emissiveIntensity: .35 }),

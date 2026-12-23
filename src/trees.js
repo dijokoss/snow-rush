@@ -25,10 +25,27 @@ function impostors(renderer, geos, map) {
     const g = new THREE.BufferGeometry(); for (const [q, arr, n] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['color', C, 3]]) g.setAttribute(q, new THREE.Float32BufferAttribute(arr, n)); g.setIndex(I); return g; });
   rt.viewport.set(0, 0, W * 3, H); renderer.autoClear = auto; renderer.setRenderTarget(null); renderer.setClearColor(c0, a0); return [out, rt.texture];
 }
+/* Christmas dressing: colours above 1 glow and twinkle. */
+const BAUB = ['#b3101d', '#d9a52b', '#1f5fb8', '#c9d3dc', '#7a1f8c', '#b3101d'], GLOW = ['#ff3b2e', '#ffd05a', '#46e06a', '#4aa8ff', '#ffd05a', '#ff6ad5'];
+function dressing([seed, h, R], far) {
+  const r = rng(seed * 7 + 1), P = [], N = [], C = [], T = [], add = (g, x, y, z, c, ph) => { const q = g.index ? g.toNonIndexed() : g, p = q.attributes.position, n = q.attributes.normal; for (let i = 0; i < p.count; i++) { P.push(p.getX(i) + x, p.getY(i) + y, p.getZ(i) + z); N.push(n.getX(i), n.getY(i), n.getZ(i)); C.push(c.r, c.g, c.b); T.push(ph); } };
+  const spot = (t, a, v) => { const len = R * (1 - t) ** .78 + .2, pitch = -.42 + t ** 1.5, q = cos(pitch) * len * v; return [cos(a) * q, h * (.05 + .91 * t ** .93) + sin(pitch) * len * v - .24 * len * v * v * (1 - t), sin(a) * q]; };
+  const bulb = new THREE.OctahedronGeometry(far ? .095 : .05, 0), ball = far ? new THREE.OctahedronGeometry(.15, 0) : new THREE.IcosahedronGeometry(.115, 1); { const p = ball.attributes.position, n = ball.attributes.normal, v = new THREE.Vector3(); if (!far) for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).normalize(); n.setXYZ(i, v.x, v.y, v.z); } }
+  const nl = far ? 26 : 72, nb = far ? 8 : 20; for (let k = 0; k < nl; k++) { const t = ((k + .5) / nl) ** 1.15 * .97, p = spot(t, k * (far ? .92 : .47), .88 + r() * .14); add(bulb, p[0], p[1] + .05, p[2], new THREE.Color(GLOW[k % 6]).multiplyScalar(3.2).addScalar(.02), r() * 6.3); }
+  for (let k = 0; k < nb; k++) { const t = ((k + .6) / nb) * .86, p = spot(t, k * 2.4 + r() * .5, .9 + r() * .1); add(ball, p[0], p[1] - .13, p[2], new THREE.Color(BAUB[k % 6]), 0); }
+  const st = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i * PI / 5 + PI / 2, q = (i % 2 ? .15 : .36) * (far ? 1.25 : 1); i ? st.lineTo(cos(a) * q, sin(a) * q) : st.moveTo(cos(a) * q, sin(a) * q); } const sg = new THREE.ExtrudeGeometry(st, { depth: .05, bevelEnabled: false }); sg.translate(0, 0, -.025); add(sg, 0, h * 1.0 + .22, 0, new THREE.Color('#ffc53a').multiplyScalar(2.3), 0); const s2 = sg.clone().rotateY(PI / 2); add(s2, 0, h * 1.0 + .22, 0, new THREE.Color('#ffc53a').multiplyScalar(2.3), 0);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('aT', new THREE.Float32BufferAttribute(T, 1)); return g;
+}
+export function dressMat(time) {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .22, metalness: .35, side: THREE.DoubleSide }); m.onBeforeCompile = s => { s.uniforms.uT = time;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aT; uniform float uT; varying float vTw;').replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat ip=0.;\n#ifdef USE_INSTANCING\nip=instanceMatrix[3].x*3.1+instanceMatrix[3].z*1.7;\n#endif\nvTw=aT>0.?.62+.38*sin(uT*2.6+aT+ip):1.;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vTw;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat gl=step(1.01,max(vColor.r,max(vColor.g,vColor.b))); totalEmissiveRadiance+=vColor.rgb*gl*vTw*1.15; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.02),gl);'); };
+  m.customProgramCacheKey = () => 'dress'; return m;
+}
 const leaf = o => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .82, side: THREE.DoubleSide, ...o }); m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;'); }; m.customProgramCacheKey = () => 'leaf'; return m; };
 export function forest(renderer) {
   const map = firAtlas(), g = SPEC.map(s => fir(...s)), [f, imp] = impostors(renderer, g, map);
-  const geo = {}; g.forEach((q, i) => geo['tree' + i] = q); f.forEach((q, i) => geo['far' + i] = q); for (const k in geo) geo[k].userData.shared = true;
+  const geo = {}; g.forEach((q, i) => geo['tree' + i] = q); f.forEach((q, i) => geo['far' + i] = q); SPEC.forEach((q, i) => { geo['orn' + i] = dressing(q, false); geo['farl' + i] = dressing(q, true); }); for (const k in geo) geo[k].userData.shared = true;
   return { geo, near: leaf({ map, alphaTest: .3, alphaToCoverage: true }), far: leaf({ map: imp, alphaTest: .26, alphaToCoverage: true }) };
 }
 /* ---- lift pylons, chairs and huts ---- */

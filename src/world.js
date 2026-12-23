@@ -165,6 +165,7 @@ export class World {
   buildInstancers() {
     const M = this.mats, D = this.density;
     const def = {
+      ...Object.fromEntries([0, 1, 2].flatMap(i => [['orn' + i, [M.geo['orn' + i], M.dress, 700]], ['farl' + i, [M.geo['farl' + i], M.dress, 900]]])),
       tree0: [M.geo.tree0, M.tree, 700], tree1: [M.geo.tree1, M.tree, 700], tree2: [M.geo.tree2, M.tree, 500],
       far0: [M.geo.far0, M.treeFar, 900], far1: [M.geo.far1, M.treeFar, 900], far2: [M.geo.far2, M.treeFar, 900], mound: [M.geo.mound, M.snow, 700], pylon: [M.geo.pylon, M.vcol, 24], chair: [M.geo.chair, M.vcol, 80],
       rock: [M.geo.rock, M.rock, 400], snowman: [M.geo.snowman, M.vcol, 40], log: [M.geo.log, M.vcol, 60], block: [M.geo.block, M.iceBlock, 300], serac: [M.geo.serac, M.serac, 90],
@@ -173,7 +174,7 @@ export class World {
     this.inst = {};
     for (const k in def) {
       const [g, m, cap] = def[k], im = new THREE.InstancedMesh(g, m, cap);
-      im.count = 0; im.frustumCulled = false; im.castShadow = !['lantern', 'ring', 'far0', 'far1', 'far2'].includes(k); im.receiveShadow = !['lantern', 'ring', 'coin'].includes(k);
+      im.count = 0; im.frustumCulled = false; im.castShadow = !['lantern', 'ring', 'far0', 'far1', 'far2'].includes(k) && !/^(orn|farl)/.test(k); im.receiveShadow = !['lantern', 'ring', 'coin'].includes(k);
       im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.userData.cap = cap; this.inst[k] = im; this.group.add(im);
     }
   }
@@ -181,7 +182,7 @@ export class World {
     const cs = [...this.chunks.values()].sort((a, b) => a.i - b.i);
     for (const k in this.inst) {
       if (k === 'coin' || k === 'ball' || k === 'snowman' || k === 'chair') continue;
-      const im = this.inst[k], tr = k.startsWith('tree'), fr = k.startsWith('far'), src0 = fr ? 'tree' + k[3] : k; let n = 0;
+      const im = this.inst[k], dr = /^(orn|farl)/.test(k), tr = k.startsWith('tree') || k.startsWith('orn'), fr = k.startsWith('far'), src0 = fr || dr ? 'tree' + k.at(-1) : k; if (dr) { im.visible = this.mats.xmas !== false; if (!im.visible) { im.count = 0; continue; } } let n = 0;
       for (const c of cs) { if (((tr || k === 'mound') && abs(c.i - this.cur) > 2) || (fr && abs(c.i - this.cur) <= 2)) continue; const a = c.mats[src0]; if (!a) continue; const room = (im.userData.cap - n) * 16; if (room <= 0) break; const src = a.length > room ? a.slice(0, room) : a; im.instanceMatrix.array.set(src, n * 16); n += src.length / 16; }
       im.count = n; im.instanceMatrix.needsUpdate = true;
     }

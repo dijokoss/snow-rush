@@ -4,7 +4,7 @@ export { SLEDS, COLORS, PARTS, makeSled, waveFlag, paintMat } from './sleds.js';
 const { sin } = Math;
 export const CHARS = [
   { id: 'scout', name: 'Scout', cost: 0 }, { id: 'vega', name: 'Vega', cost: 100 }, { id: 'runa', name: 'Runa', cost: 120 }, { id: 'pip', name: 'Pip', cost: 180 }, { id: 'ace', name: 'Ace', cost: 240 },
-  { id: 'moss', name: 'Moss', cost: 320 }, { id: 'bruin', name: 'Bruin', cost: 380 }, { id: 'juno', name: 'Juno', cost: 500 }, { id: 'volt', name: 'Volt', cost: 650 },
+  { id: 'moss', name: 'Moss', cost: 320 }, { id: 'bruin', name: 'Bruin', cost: 380 }, { id: 'juno', name: 'Juno', cost: 500 }, { id: 'volt', name: 'Volt', cost: 650 }, { id: 'nick', name: 'Santa Nick', cost: 0 },
 ];
 
 const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));

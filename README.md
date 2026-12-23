@@ -16,6 +16,10 @@ Open `index.html` in Chrome, Edge, Firefox or Safari. On phones, touch buttons a
 
 Mountains: Bluebird Peak, Ember Ridge, Aurora Pass, Whiteout Basin and Everest.
 
+## Christmas calendar
+
+One door opens each day from 1 to 25 December, and they all stay open until 6 January. Behind them are Christmas outfits, hats, sled paint, a Santa rider, Santa's Sleigh and coins. The trees are decorated too; you can turn that off in Settings.
+
 ## Controls
 
 | Key | On the sled | In the air | Hiking |

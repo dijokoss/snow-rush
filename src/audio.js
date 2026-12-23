@@ -24,6 +24,7 @@ export class Sound {
   trick(n) { [523, 659, 784, 1047].slice(0, 2 + n).forEach((f, i) => this.tone(f, .22, 'square', .07, i * .06)); }
   boost() { this.hiss(.8, 300, .5, 'bandpass', 0, null, 3400); this.tone(110, .6, 'sawtooth', .12, 0, 420); }
   beep(go) { this.tone(go ? 1175 : 587, go ? .5 : .16, 'triangle', .28); }
+  jingle() { let t = 0; for (const [f, d] of [[659, 1], [659, 1], [659, 2], [659, 1], [659, 1], [659, 2], [659, 1], [784, 1], [523, 1.5], [587, .5], [659, 3]]) { this.tone(f, .16 * d + .12, 'triangle', .17, t); this.tone(f * 2, .1, 'sine', .07, t); this.hiss(.05, 7000, .05, 'highpass', t); t += .17 * d; } }
   click() { this.tone(720, .05, 'triangle', .1); }
   finish() { [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, .5, 'triangle', .2, i * .11)); }
   music(energy) {
